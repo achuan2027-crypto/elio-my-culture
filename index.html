@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elio_My Culture — 数字朱砂 Digital Cinnabar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0a08;
+  --ink2:#171210;
+  --cinnabar:#c0392b;
+  --cinnabar-deep:#9e2b25;
+  --gold:#d4af37;
+  --gold-light:#f0d98c;
+  --celadon:#7fa99b;
+  --paper:#f5ead8;
+  --mono:'JetBrains Mono','SF Mono',Menlo,monospace;
+  --serif:'Noto Serif SC','Songti SC','STSong',serif;
+  --brush:'Ma Shan Zheng','Kaiti SC','STKaiti',cursive;
+  /* layout — header grew after EN-primary + ZH subtitle */
+  --pad-x:80px;
+  --pad-top:64px;
+  --term-space:78px;
+  --y-content:240px;       /* kicker + title + sub-zh */
+  --y-content-pills:288px; /* + pill row */
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--ink);overflow:hidden}
+body{font-family:var(--serif);color:var(--paper)}
+
+/* ====== stage scaling ====== */
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center}
+
+/* ====== slide base ====== */
+.slide{
+  position:absolute;inset:0;width:1280px;height:720px;overflow:hidden;
+  background:
+    radial-gradient(1200px 800px at 85% -10%, rgba(192,57,43,.10), transparent 60%),
+    radial-gradient(900px 700px at -10% 110%, rgba(212,175,55,.07), transparent 60%),
+    linear-gradient(160deg, var(--ink2), var(--ink) 55%);
+  opacity:0;visibility:hidden;transform:translateY(26px);
+  transition:opacity .65s ease, transform .65s ease, visibility 0s linear .65s;
+}
+.slide.active{opacity:1;visibility:visible;transform:translateY(0);transition:opacity .65s ease, transform .65s ease}
+
+/* subtle paper grain */
+.slide::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;
+  background-image:repeating-linear-gradient(0deg,transparent 0 2px,rgba(245,234,216,.25) 2px 3px),
+                   repeating-linear-gradient(90deg,transparent 0 2px,rgba(245,234,216,.15) 2px 3px);
+  mix-blend-mode:overlay;
+}
+
+/* gold foil text */
+.foil{
+  background:linear-gradient(105deg,#8a6d1d 0%,var(--gold) 25%,#fff3c4 50%,var(--gold) 75%,#8a6d1d 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+
+/* corner ornament */
+.corner{position:absolute;width:54px;height:54px;border:2px solid rgba(212,175,55,.5);pointer-events:none}
+.corner.tl{top:26px;left:26px;border-right:none;border-bottom:none}
+.corner.br{bottom:54px;right:26px;border-left:none;border-top:none}
+
+/* slide number tag */
+.tag{
+  position:absolute;top:30px;right:34px;font-family:var(--mono);font-size:13px;
+  color:rgba(212,175,55,.85);letter-spacing:.12em;text-shadow:0 1px 8px rgba(0,0,0,.95);z-index:5;
+}
+.tag b{color:var(--paper)}
+
+/* terminal footer inside slides */
+.term{
+  position:absolute;left:0;right:0;bottom:0;height:34px;
+  background:rgba(8,6,5,.85);border-top:1px solid rgba(212,175,55,.25);
+  font-family:var(--mono);font-size:12.5px;line-height:34px;padding:0 22px;
+  color:#6fae7c;letter-spacing:.03em;white-space:nowrap;
+}
+.term .dim{color:rgba(245,234,216,.38)}
+.term .gold{color:var(--gold)}
+
+/* staged element animation */
+[data-anim]{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.slide.active [data-anim]{opacity:1;transform:none}
+.slide.active [data-anim="1"]{transition-delay:.12s}
+.slide.active [data-anim="2"]{transition-delay:.30s}
+.slide.active [data-anim="3"]{transition-delay:.48s}
+.slide.active [data-anim="4"]{transition-delay:.66s}
+.slide.active [data-anim="5"]{transition-delay:.84s}
+.slide.active [data-anim="6"]{transition-delay:1.02s}
+
+/* section kicker */
+.kicker{
+  display:inline-flex;align-items:center;gap:12px;
+  font-family:var(--mono);font-size:13px;letter-spacing:.35em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:14px;
+}
+.kicker::before{content:"";width:34px;height:1px;background:var(--gold)}
+
+h2.title{font-size:48px;font-weight:900;line-height:1.12;letter-spacing:.01em}
+/* English primary · Chinese subtitle */
+.sub-zh,.hanzi-side{
+  font-family:var(--brush);font-size:24px;font-weight:400;line-height:1.15;
+  color:rgba(192,57,43,.78);letter-spacing:.02em;
+}
+h2.title .sub-zh,h2.title .hanzi-side{display:block;margin-top:4px;font-size:24px}
+
+/* shared slide header + content zones (prevents title/body overlap) */
+.slide-head{
+  position:absolute;left:var(--pad-x);right:var(--pad-x);top:var(--pad-top);
+  z-index:2;max-width:1120px;
+}
+.slide-head .kicker{margin-bottom:10px;font-size:12px;letter-spacing:.28em}
+.slide-head .head-pills{margin-top:10px;line-height:1.85}
+.slide-main{
+  position:absolute;left:var(--pad-x);right:var(--pad-x);
+  top:var(--y-content);bottom:var(--term-space);
+}
+.slide-main.with-pills{top:var(--y-content-pills)}
+.en-lead{font-size:54px;font-weight:900;line-height:1.1}
+.en-md{font-size:22px;font-weight:800;line-height:1.2;color:var(--paper)}
+.en-sm{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.06em}
+
+/* pill keyword */
+.pill{
+  display:inline-block;font-family:var(--mono);font-size:13px;color:var(--gold-light);
+  border:1px solid rgba(212,175,55,.45);border-radius:999px;padding:5px 14px;margin:4px 6px 4px 0;
+  background:rgba(212,175,55,.06);letter-spacing:.04em;
+}
+
+/* photo frame */
+.frame{position:relative;border:1px solid rgba(212,175,55,.55);padding:10px;background:rgba(245,234,216,.03)}
+.frame img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(1.05) contrast(1.03)}
+.frame .cap{
+  position:absolute;left:10px;bottom:10px;right:10px;padding:8px 12px;
+  background:linear-gradient(transparent,rgba(8,6,5,.88));
+  font-size:14px;font-weight:700;color:var(--paper);letter-spacing:.04em;line-height:1.35;
+}
+.frame .cap .zh{font-family:var(--brush);font-size:13px;font-weight:400;color:rgba(192,57,43,.8);margin-top:2px}
+
+/* ============ SLIDE 1 · COVER ============ */
+#s1 .bg{position:absolute;inset:0}
+#s1 .bg img{width:100%;height:100%;object-fit:cover;filter:brightness(.5) saturate(1.1)}
+#s1 .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(13,10,8,.93) 30%,rgba(13,10,8,.45) 65%,rgba(13,10,8,.25))}
+#s1 .wrap{position:absolute;left:80px;top:108px;width:760px}
+#s1 .console{
+  font-family:var(--mono);font-size:14.5px;color:#6fae7c;background:rgba(8,6,5,.72);
+  border:1px solid rgba(111,174,124,.3);border-radius:8px;padding:14px 18px;margin-bottom:34px;
+  min-height:96px;box-shadow:0 10px 40px rgba(0,0,0,.5);
+}
+#s1 .console .p{color:var(--gold)}
+#s1 .console .caret{display:inline-block;width:8px;height:15px;background:#6fae7c;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#s1 h1{font-size:104px;font-weight:900;line-height:1.02;margin:6px 0 2px}
+#s1 .hanzi{font-family:var(--brush);font-size:30px;color:rgba(245,234,216,.72);margin-top:10px;letter-spacing:.04em}
+#s1 .hanzi span{color:rgba(192,57,43,.85)}
+#s1 .byline{margin-top:30px;font-family:var(--mono);font-size:15px;color:rgba(245,234,216,.8);letter-spacing:.08em}
+#s1 .byline b{color:var(--gold)}
+.seal{
+  position:absolute;right:108px;bottom:128px;width:128px;height:128px;
+  background:linear-gradient(150deg,#c0392b,#8e2620);border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--brush);font-size:52px;color:#f7e8d6;line-height:1.04;text-align:center;
+  box-shadow:0 12px 36px rgba(192,57,43,.4), inset 0 0 0 4px rgba(247,232,214,.85), inset 0 0 0 7px #a32c24;
+  transform:rotate(7deg);
+}
+.slide.active .seal{animation:stamp .7s cubic-bezier(.2,1.6,.4,1) .9s backwards}
+@keyframes stamp{0%{transform:scale(2.6) rotate(20deg);opacity:0}60%{transform:scale(.94) rotate(6deg);opacity:1}100%{transform:scale(1) rotate(7deg)}}
+
+/* ============ SLIDE 2 · MODULES (flex — header auto height) ============ */
+#s2{
+  display:flex;flex-direction:column;
+  padding:var(--pad-top) var(--pad-x) var(--term-space);
+  box-sizing:border-box;height:720px;
+}
+#s2 .head{position:static;flex:0 0 auto;margin-bottom:16px;max-width:1120px}
+#s2 .grid{
+  position:static;flex:1 1 auto;min-height:0;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:18px;align-content:start;
+}
+.mod{
+  border:1px solid rgba(212,175,55,.3);background:rgba(245,234,216,.03);
+  min-height:118px;padding:18px 16px 14px;border-radius:10px;position:relative;overflow:hidden;
+  transition:transform .3s ease,border-color .3s ease,background .3s ease;
+}
+.mod:hover{transform:translateY(-6px);border-color:var(--gold);background:rgba(212,175,55,.08)}
+.mod .no{font-family:var(--mono);font-size:11px;color:var(--cinnabar);letter-spacing:.18em}
+.mod .en{font-size:24px;font-weight:900;line-height:1.05;margin:12px 0 4px;color:var(--paper)}
+.mod .zh{font-family:var(--brush);font-size:17px;line-height:1;color:rgba(192,57,43,.75);margin-bottom:7px}
+.mod .sub{font-family:var(--mono);font-size:11px;color:rgba(245,234,216,.62);letter-spacing:.04em;line-height:1.35}
+.mod .ok{position:absolute;top:14px;right:14px;font-family:var(--mono);font-size:12px;color:#6fae7c}
+
+/* ============ SLIDE 3 · COUNTRY ============ */
+#s3 .left{position:absolute;left:80px;top:96px;width:520px}
+#s3 .bigen{font-size:108px;font-weight:900;line-height:1;margin-bottom:6px}
+#s3 .bigzh{font-family:var(--brush);font-size:38px;line-height:1;color:rgba(192,57,43,.82);margin-bottom:14px}
+#s3 .bigzh span{color:var(--cinnabar)}
+#s3 .stats{position:absolute;left:80px;bottom:96px;width:520px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{border-left:3px solid var(--cinnabar);padding:10px 0 10px 16px}
+.stat .v{font-size:38px;font-weight:900;color:var(--gold-light);font-variant-numeric:tabular-nums}
+.stat .k{font-family:var(--mono);font-size:12.5px;color:rgba(245,234,216,.65);letter-spacing:.08em;margin-top:2px}
+#s3 .photos{position:absolute;right:80px;top:96px;bottom:96px;width:520px;display:grid;grid-template-rows:1.25fr 1fr;gap:18px}
+#s3 .frame{height:100%;overflow:hidden}
+
+/* ============ SLIDE 4 · FLAG ============ */
+#s4 .flagbox{position:absolute;left:var(--pad-x);top:var(--y-content)}
+.flag{position:relative;width:420px;height:280px;background:#ee1c25;box-shadow:0 18px 60px rgba(238,28,37,.3);overflow:hidden}
+.flag .star{position:absolute;background:#ffde00;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.flag .s0{width:90px;height:90px;left:30px;top:30px}
+.flag .s1{width:30px;height:30px;left:135px;top:15px;transform:rotate(-121deg)}
+.flag .s2{width:30px;height:30px;left:165px;top:45px;transform:rotate(-98deg)}
+.flag .s3{width:30px;height:30px;left:165px;top:90px;transform:rotate(-74deg)}
+.flag .s4{width:30px;height:30px;left:135px;top:120px;transform:rotate(-51deg)}
+.slide.active .flag .star{animation:starpop .6s cubic-bezier(.2,1.5,.4,1) backwards}
+.slide.active .flag .s0{animation-delay:.4s}.slide.active .flag .s1{animation-delay:.55s}
+.slide.active .flag .s2{animation-delay:.66s}.slide.active .flag .s3{animation-delay:.77s}
+.slide.active .flag .s4{animation-delay:.88s}
+@keyframes starpop{from{scale:0;opacity:0}to{scale:1;opacity:1}}
+#s4 .code{
+  position:absolute;left:var(--pad-x);bottom:58px;width:420px;font-family:var(--mono);font-size:13px;
+  background:rgba(8,6,5,.8);border:1px solid rgba(212,175,55,.25);border-radius:8px;padding:14px 18px;line-height:1.75;
+  color:rgba(245,234,216,.78);
+}
+#s4 .code .c1{color:#c678dd}.#s4 .code .c2{color:#98c379}
+#s4 .code .v{color:#e5c07b}.code .s{color:#98c379}.code .cm{color:rgba(245,234,216,.35)}
+#s4 .right{position:absolute;right:var(--pad-x);top:var(--y-content);width:560px}
+.legend{display:flex;gap:16px;align-items:flex-start;margin-bottom:26px}
+.legend .dot{flex:0 0 auto;width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(238,28,37,.15);border:1px solid rgba(238,28,37,.5)}
+.legend h4{font-size:22px;font-weight:800;color:var(--gold-light);margin-bottom:2px;line-height:1.2}
+.legend .h-zh{font-family:var(--brush);font-size:16px;font-weight:400;color:rgba(192,57,43,.75);margin-bottom:4px}
+.legend p{font-family:var(--mono);font-size:13px;color:rgba(245,234,216,.66);letter-spacing:.03em}
+
+/* ============ SLIDE 5 · LANGUAGE ============ */
+#s5 .chars{position:absolute;left:var(--pad-x);right:var(--pad-x);top:var(--y-content-pills);display:flex;gap:24px;justify-content:flex-start}
+.charcard{
+  width:150px;height:175px;border:1px solid rgba(212,175,55,.35);border-radius:12px;
+  background:rgba(245,234,216,.035);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  transition:transform .3s ease,background .3s ease;
+}
+.charcard:hover{transform:translateY(-8px) rotate(-1.5deg);background:rgba(192,57,43,.12)}
+.charcard .en{font-size:16px;font-weight:800;color:var(--gold-light);letter-spacing:.04em;margin-bottom:2px}
+.charcard .zh{font-family:var(--brush);font-size:58px;line-height:1;color:rgba(245,234,216,.88)}
+.charcard .py{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.04em;margin-top:4px}
+#s5 .tones{position:absolute;left:var(--pad-x);right:var(--pad-x);bottom:calc(var(--term-space) + 16px);display:flex;gap:18px}
+.tone{
+  flex:1;border:1px solid rgba(127,169,155,.4);border-radius:12px;padding:16px 20px;
+  background:rgba(127,169,155,.06);display:flex;align-items:center;gap:18px;
+}
+.tone svg{flex:0 0 auto}
+.tone .py{font-size:28px;font-weight:700;color:var(--paper)}
+.tone .mean{font-family:var(--mono);font-size:14px;font-weight:600;color:rgba(245,234,216,.82)}
+.tone .mzh{font-family:var(--brush);font-size:16px;color:rgba(127,169,155,.75)}
+
+/* ============ SLIDE 6 · PEONY ============ */
+#s6 .photo{position:absolute;left:0;top:0;bottom:0;width:560px}
+#s6 .photo img{width:100%;height:100%;object-fit:cover;filter:saturate(1.12)}
+#s6 .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,var(--ink))}
+#s6 .body{position:absolute;left:630px;right:var(--pad-x);top:96px;bottom:var(--term-space);overflow:hidden}
+.kw{display:flex;gap:16px;align-items:flex-start;margin:14px 0;border-bottom:1px dashed rgba(212,175,55,.25);padding-bottom:12px}
+.kw .h{font-size:26px;font-weight:800;color:var(--gold-light);line-height:1.2}
+.kw .h-zh{font-family:var(--brush);font-size:17px;font-weight:400;color:rgba(192,57,43,.75);margin-top:2px}
+.kw .d{font-family:var(--mono);font-size:13.5px;color:rgba(245,234,216,.68);letter-spacing:.02em}
+
+/* ============ SLIDE 7 · PANDA ============ */
+#s7 .photo{position:absolute;right:0;top:0;bottom:0;width:600px}
+#s7 .photo img{width:100%;height:100%;object-fit:cover}
+#s7 .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,transparent 55%,var(--ink))}
+#s7 .body{position:absolute;left:var(--pad-x);width:540px;top:96px;bottom:var(--term-space);overflow:hidden}
+#s7 .proc{font-family:var(--mono);font-size:13px;color:#6fae7c;background:rgba(8,6,5,.7);border:1px solid rgba(111,174,124,.3);border-radius:8px;padding:12px 16px;margin-top:30px;line-height:1.8}
+
+/* ============ SLIDE 8 · FOOD ============ */
+#s8 .grid,#s8b .grid{
+  position:absolute;left:var(--pad-x);right:var(--pad-x);
+  top:var(--y-content-pills);bottom:var(--term-space);
+  display:grid;grid-template-columns:repeat(4,1fr);gap:18px;
+}
+.dish{position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(212,175,55,.3)}
+.dish img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;filter:saturate(1.1)}
+.dish:hover img{transform:scale(1.08)}
+.dish .label{
+  position:absolute;left:0;right:0;bottom:0;padding:40px 14px 12px;
+  background:linear-gradient(transparent,rgba(8,6,5,.92));
+}
+.dish .en{font-size:20px;font-weight:800;color:var(--paper);line-height:1.15}
+.dish .zh{font-family:var(--brush);font-size:15px;color:rgba(192,57,43,.85);margin-top:3px}
+.dish .py{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.06em;margin-top:2px}
+
+/* ============ SLIDE 9 · CLOTHES (HANFU / QIPAO) ============ */
+/* 3 portrait columns + 1 wide column for the landscape photo */
+.galH,.galQ,.galN{
+  position:absolute;left:var(--pad-x);right:var(--pad-x);
+  top:var(--y-content-pills);bottom:var(--term-space);
+}
+.galH{display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:16px}
+.galQ{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.galN{display:grid;grid-template-columns:.9fr 1.2fr .9fr;grid-template-rows:1fr 1fr;gap:16px}
+#s9b .galN{top:var(--y-content)}
+.galN .tall{grid-column:1;grid-row:1 / span 2}
+.galN .tallr{grid-column:3;grid-row:1 / span 2}
+
+/* ============ LIGHTBOX (click image to zoom) ============ */
+.gcard,.dish,.frame,.photo,#s10 .col{cursor:zoom-in}
+#lightbox{position:fixed;inset:0;z-index:120;background:rgba(8,6,5,.96);display:none;align-items:center;justify-content:center;cursor:zoom-out}
+#lightbox.show{display:flex}
+#lightbox img{max-width:94vw;max-height:92vh;object-fit:contain;border-radius:6px;border:1px solid rgba(212,175,55,.4);box-shadow:0 24px 90px rgba(0,0,0,.85)}
+#lightbox .tip{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:12px;color:rgba(245,234,216,.55);letter-spacing:.12em}
+
+/* ============ SLIDE 10 · FESTIVALS (4 columns, in calendar order) ============ */
+#s10 .cols{
+  position:absolute;left:var(--pad-x);right:var(--pad-x);
+  top:var(--y-content);bottom:var(--term-space);
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+}
+#s10 .col{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(212,175,55,.35)}
+#s10 .col img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.1) brightness(.9)}
+#s10 .col .ov{position:absolute;inset:0;background:linear-gradient(190deg,rgba(13,10,8,.12),rgba(13,10,8,.9) 80%)}
+#s10 .col .txt{position:absolute;left:16px;right:16px;bottom:14px}
+#s10 .col .en{font-size:19px;font-weight:800;color:var(--paper);line-height:1.2;margin-bottom:3px}
+#s10 .col .en-date{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.06em;margin-bottom:5px}
+#s10 .col .zh{font-family:var(--brush);font-size:15px;color:rgba(192,57,43,.82);line-height:1.2;margin-bottom:6px}
+#s10 .col .pill{font-size:11px;padding:3px 9px;margin:6px 6px 0 0}
+
+/* ============ SLIDE 11 · THANKS ============ */
+#s11{display:flex;align-items:center;justify-content:center}
+#s11 canvas{position:absolute;inset:0}
+#s11 .center{position:relative;text-align:center;z-index:2}
+#s11 .en{font-size:72px;font-weight:900;letter-spacing:.04em;line-height:1.08}
+#s11 .en-sub{font-size:34px;font-weight:800;color:var(--gold-light);margin-top:8px;letter-spacing:.08em}
+#s11 .zh{font-family:var(--brush);font-size:36px;line-height:1.1;color:rgba(192,57,43,.82);margin-top:14px}
+#s11 .qa{font-family:var(--mono);font-size:15px;color:rgba(245,234,216,.75);margin-top:26px;letter-spacing:.1em}
+#s11 .qa b{color:var(--gold)}
+#s11 .seal{position:static;display:inline-flex;margin-top:34px;transform:rotate(7deg)}
+
+/* IPA phonetics for English-beginner support */
+.ipa{font-family:var(--mono);font-size:11.5px;color:var(--celadon);letter-spacing:.01em;white-space:nowrap}
+
+/* ============ GALLERY PAGES (scenery / food / heritage) ============ */
+.gal4,.gal3,.galL{
+  position:absolute;left:var(--pad-x);right:var(--pad-x);
+  top:var(--y-content);bottom:var(--term-space);
+}
+.gal4{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px}
+.gal3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.galL{display:grid;grid-template-columns:1.05fr 1fr;grid-template-rows:1fr 1fr;gap:16px}
+.galL .big{grid-row:1 / span 2}
+.gcard{position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(212,175,55,.3)}
+.gcard img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;filter:saturate(1.08)}
+.gcard:hover img{transform:scale(1.06)}
+.gcard .label{position:absolute;left:0;right:0;bottom:0;padding:42px 16px 12px;background:linear-gradient(transparent,rgba(8,6,5,.93))}
+.gcard .en{font-size:19px;font-weight:800;color:var(--paper);line-height:1.2}
+.gcard .zh{font-family:var(--brush);font-size:15px;color:rgba(192,57,43,.85);line-height:1.15;margin-top:3px}
+.gcard .sub{font-family:var(--mono);font-size:11.5px;color:rgba(245,234,216,.68);margin-top:2px}
+
+/* ====== UI chrome (screen only) ====== */
+#progress{position:fixed;left:0;top:0;height:3px;background:linear-gradient(90deg,var(--cinnabar),var(--gold));width:0;z-index:50;transition:width .4s ease}
+#hud{
+  position:fixed;right:18px;bottom:14px;z-index:50;font-family:var(--mono);font-size:12px;
+  color:rgba(245,234,216,.55);letter-spacing:.08em;user-select:none;
+}
+#hud b{color:var(--gold)}
+
+/* ====== speaker notes (screen only) ====== */
+#notesBtn{
+  position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:60;cursor:pointer;user-select:none;
+  font-family:var(--mono);font-size:12px;letter-spacing:.1em;
+  color:var(--gold);border:1px solid rgba(212,175,55,.45);border-radius:999px;
+  padding:6px 16px;background:rgba(8,6,5,.75);
+}
+#notesBtn:hover{background:rgba(212,175,55,.15)}
+#notes{
+  position:fixed;right:18px;top:52px;z-index:60;width:min(560px,calc(100vw - 36px));
+  max-height:42vh;overflow:auto;
+  background:rgba(8,6,5,.92);border:1px solid rgba(212,175,55,.45);border-radius:14px;
+  padding:16px 20px;box-shadow:0 18px 60px rgba(0,0,0,.6);backdrop-filter:blur(10px);
+  transform:translateY(-16px);opacity:0;visibility:hidden;
+  transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s;
+}
+#notes.show{opacity:1;visibility:visible;transform:none;transition:opacity .25s ease,transform .25s ease}
+#notes .nt{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.25em;margin-bottom:8px}
+#notes p{font-size:16.5px;line-height:1.65;color:rgba(245,234,216,.92)}
+
+/* ====== PRINT / PDF ====== */
+@media print{
+  html,body{overflow:visible;background:var(--ink)}
+  #stage{position:static;transform:none !important;width:auto;height:auto}
+  .slide{
+    position:relative;inset:auto;opacity:1 !important;visibility:visible !important;transform:none !important;
+    page-break-after:always;break-after:page;
+  }
+  [data-anim]{opacity:1 !important;transform:none !important;transition:none !important}
+  /* background-clip:text 在打印渲染下会退化成色块，改用纯色 */
+  .foil{background:none !important;color:var(--gold-light) !important;-webkit-text-fill-color:var(--gold-light) !important}
+  .slide .seal,.slide.active .flag .star{animation:none !important}
+  .flag .star{scale:1;opacity:1}
+  #progress,#hud,#notes,#notesBtn,#lightbox{display:none !important}
+  #s1 .console .caret{display:none}
+  @page{size:1280px 720px;margin:0}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="hud"><b>←/→</b> · SPACE · CLICK · <b>N</b> = NOTES &nbsp;|&nbsp; <span id="hudpage"></span></div>
+<div id="notes" class="show"><div class="nt">SPEAKER NOTES · 演讲提词</div><p id="notesText"></p></div>
+<div id="lightbox"><img alt="zoomed image"><div class="tip">CLICK / ESC · 点击或按 ESC 关闭</div></div>
+<div id="notesBtn">N · 关闭提词</div>
+
+<div id="stage">
+
+<!-- ================ 1 · COVER ================ -->
+<section class="slide" id="s1" data-notes="Good morning, Teacher Nanie, and all my classmates /ˈklæsmeɪts/. My name is Elio. Today I'm going to talk about my culture /ˈkʌltʃər/.">
+  <div class="bg"><img src="images/greatwall.jpg" alt="Great Wall"></div>
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="tag">SLIDE <b>01</b> / 16</div>
+  <div class="wrap">
+    <div class="console" data-anim>
+      <div>elio@china:~$ <span id="type1"></span></div>
+      <div id="typeout" style="min-height:22px"></div>
+      <div id="type2line" style="visibility:hidden">elio@china:~$ <span id="type2"></span><span class="caret"></span></div>
+    </div>
+    <div class="kicker" data-anim="1">STARTER MID-TERM PROJECT · TOPIC 2</div>
+    <h1 class="foil" data-anim="2">MY CULTURE</h1>
+    <div class="hanzi" data-anim="3">我的<span>中国</span>文化</div>
+    <div class="byline" data-anim="4">PRESENTED BY <b>ELIO</b> · 杨路 <span style="opacity:.6">(Yang Lu)</span> &nbsp;·&nbsp; SOFTWARE ENGINEER <span class="ipa">/ˌendʒɪˈnɪr/</span> &nbsp;·&nbsp; FRIDAY 12/6/2026</div>
+  </div>
+  <div class="seal">杨<br>路</div>
+  <div class="term"><span class="dim">~/my-culture</span> $ ./present.sh --topic "My Culture" --by Elio <span class="gold">✓ ready</span></div>
+</section>
+
+<!-- ================ 2 · MODULES ================ -->
+<section class="slide" id="s2" data-notes="Today I will talk about my country /ˈkʌntri/, my flag /flæɡ/, our language /ˈlæŋɡwɪdʒ/, the national flower /ˈflaʊər/, the national animal /ˈænɪml/, food, special days, and traditional /trəˈdɪʃənl/ clothes /kloʊðz/. Please follow me.">
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="tag">SLIDE <b>02</b> / 16</div>
+  <div class="head">
+    <div class="kicker" data-anim>SAMPLE SCRIPT · MY CULTURE</div>
+    <h2 class="title" data-anim="1"><span class="foil">My Speech Plan</span><span class="sub-zh">演讲顺序</span></h2>
+    <div class="head-pills" data-anim="2"><span class="pill">key words on slides</span><span class="pill">full sentences when speaking</span></div>
+  </div>
+  <div class="grid">
+    <div class="mod" data-anim="1"><div class="no">STEP 01</div><div class="en">Country</div><div class="zh">国家</div><div class="sub">Chengdu · China</div><div class="ok">→</div></div>
+    <div class="mod" data-anim="1"><div class="no">STEP 02</div><div class="en">Flag</div><div class="zh">国旗</div><div class="sub">red · yellow</div><div class="ok">→</div></div>
+    <div class="mod" data-anim="2"><div class="no">STEP 03</div><div class="en">Language</div><div class="zh">语言</div><div class="sub">Mandarin</div><div class="ok">→</div></div>
+    <div class="mod" data-anim="2"><div class="no">STEP 04</div><div class="en">Flower</div><div class="zh">国花</div><div class="sub">Peony</div><div class="ok">→</div></div>
+    <div class="mod" data-anim="3"><div class="no">STEP 05</div><div class="en">Animal</div><div class="zh">国宝</div><div class="sub">Giant Panda</div><div class="ok">→</div></div>
+    <div class="mod" data-anim="3"><div class="no">STEP 06</div><div class="en">Food</div><div class="zh">美食</div><div class="sub">Hotpot</div><div class="ok">→</div></div>
+    <div class="mod" data-anim="4"><div class="no">STEP 07</div><div class="en">Special Days</div><div class="zh">节日</div><div class="sub">Festivals</div><div class="ok">→</div></div>
+    <div class="mod" data-anim="4"><div class="no">STEP 08</div><div class="en">Clothes</div><div class="zh">服饰</div><div class="sub">Hanfu · Qipao</div><div class="ok">→</div></div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ speech --order sample-script <span class="dim">— 8 steps, same as teacher's script</span> <span class="gold">✓</span></div>
+</section>
+
+<!-- ================ 3 · COUNTRY ================ -->
+<section class="slide" id="s3" data-notes="I'm from Chengdu /ˌtʃenˈduː/, Sichuan /ˌsɪtʃˈwɑːn/, in China /ˈtʃaɪnə/.">
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="tag">SLIDE <b>03</b> / 16</div>
+  <div class="left">
+    <div class="kicker" data-anim>MODULE 01 · COUNTRY</div>
+    <div class="bigen foil" data-anim="1">CHINA</div>
+    <div class="bigzh" data-anim="1">中<span>国</span></div>
+    <div data-anim="2" style="font-family:var(--mono);font-size:14px;color:var(--gold);letter-spacing:.14em;margin:0 0 16px">Zhōngguó · Chengdu, Sichuan · East Asia</div>
+    <div data-anim="3">
+      <span class="pill">East Asia</span><span class="pill">Capital · Beijing 北京</span><span class="pill">Hometown · Chengdu 成都</span><span class="pill">Ancient + Modern</span>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat" data-anim="3"><div class="v">5000+</div><div class="k">YEARS OF HISTORY</div></div>
+    <div class="stat" data-anim="4"><div class="v">1.4B</div><div class="k">PEOPLE</div></div>
+    <div class="stat" data-anim="5"><div class="v">56</div><div class="k">ETHNIC GROUPS <span class="ipa">/ˈeθnɪk/</span></div></div>
+    <div class="stat" data-anim="6"><div class="v">9.6M</div><div class="k">KM² LAND</div></div>
+  </div>
+  <div class="photos">
+    <div class="frame" data-anim="2"><img src="images/gugong-1.jpg" alt="Forbidden City, Beijing"><div class="cap">Forbidden City<div class="zh">故宫 · Beijing</div></div></div>
+    <div class="frame" data-anim="4"><img src="images/tiantan.jpg" alt="Temple of Heaven"><div class="cap">Temple of Heaven<div class="zh">天坛 · Beijing</div></div></div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ geo locate --country CN <span class="gold">→ 35.8°N, 104.1°E</span></div>
+</section>
+
+<!-- ================ 4 · SCENERY I (NATURE) ================ -->
+<section class="slide" id="s3b" data-notes="China has beautiful /ˈbjuːtɪfl/ scenery /ˈsiːnəri/. Look at these photos.">
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="tag">SLIDE <b>04</b> / 16</div>
+  <div class="slide-head">
+    <div class="kicker" data-anim>MODULE 01 · BEAUTIFUL CHINA — NATURE</div>
+    <h2 class="title" data-anim="1"><span class="foil">Amazing Scenery</span> <span class="ipa" style="font-size:14px">/ˈsiːnəri/</span><span class="sub-zh">大好河山</span></h2>
+  </div>
+  <div class="gal4">
+    <div class="gcard" data-anim="2"><img src="images/zhangjiajie.jpg" alt="Zhangjiajie">
+      <div class="label"><div class="en">ZHANGJIAJIE</div><div class="zh">张家界</div><div class="sub">the "Avatar" mountains <span class="ipa">/ˈævətɑːr/</span></div></div>
+    </div>
+    <div class="gcard" data-anim="3"><img src="images/huangshan.jpg" alt="Huangshan">
+      <div class="label"><div class="en">HUANGSHAN</div><div class="zh">黄山</div><div class="sub">sea of clouds <span class="ipa">/klaʊdz/</span></div></div>
+    </div>
+    <div class="gcard" data-anim="4"><img src="images/rainbow.jpg" alt="Zhangye Danxia">
+      <div class="label"><div class="en">RAINBOW MOUNTAIN</div><div class="zh">张掖丹霞</div><div class="sub">Zhangye Danxia <span class="ipa">/ˈreɪnboʊ/</span></div></div>
+    </div>
+    <div class="gcard" data-anim="5"><img src="images/westlake.jpg" alt="West Lake">
+      <div class="label"><div class="en">WEST LAKE</div><div class="zh">西湖</div><div class="sub">Hangzhou · sunset <span class="ipa">/ˈsʌnset/</span></div></div>
+    </div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ ls scenery/ <span class="gold">— 4 of 1,000,000 beautiful places loaded</span></div>
+</section>
+
+<!-- ================ 5 · SCENERY II (WONDERS) ================ -->
+<section class="slide" id="s3c" data-notes="China also has famous /ˈfeɪməs/ places. The Great Wall is very long.">
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="tag">SLIDE <b>05</b> / 16</div>
+  <div class="slide-head">
+    <div class="kicker" data-anim>MODULE 01 · BEAUTIFUL CHINA — WONDERS</div>
+    <h2 class="title" data-anim="1"><span class="foil">Man-made Wonders</span> <span class="ipa" style="font-size:14px">/ˈwʌndərz/</span><span class="sub-zh">名胜古迹</span></h2>
+  </div>
+  <div class="gal3">
+    <div class="gcard" data-anim="2"><img src="images/greatwall-1.jpg" alt="Great Wall">
+      <div class="label"><div class="en">THE GREAT WALL</div><div class="zh">长城</div><div class="sub">20,000+ km · built over 2,000 years</div></div>
+    </div>
+    <div class="gcard" data-anim="3"><img src="images/potala.jpg" alt="Potala Palace">
+      <div class="label"><div class="en">POTALA PALACE</div><div class="zh">布达拉宫</div><div class="sub">Lhasa, Tibet · 3,600 m high <span class="ipa">/ˈpæləs/</span></div></div>
+    </div>
+    <div class="gcard" data-anim="4"><img src="images/terracotta.jpg" alt="Terracotta Army">
+      <div class="label"><div class="en">TERRACOTTA ARMY</div><div class="zh">兵马俑</div><div class="sub">8,000 clay soldiers · 2,200 years old <span class="ipa">/ˌterəˈkɑːtə/</span></div></div>
+    </div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ history --top 3 <span class="gold">— all built without computers 🤯</span></div>
+</section>
+
+<!-- ================ 6 · FLAG ================ -->
+<section class="slide" id="s4" data-notes="This is my country's flag /flæɡ/. It's red and yellow /ˈjeloʊ/.">
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="tag">SLIDE <b>06</b> / 16</div>
+  <div class="slide-head">
+    <div class="kicker" data-anim>MODULE 02 · NATIONAL FLAG</div>
+    <h2 class="title" data-anim="1"><span class="foil">Five-star Red Flag</span><span class="sub-zh">五星红旗</span></h2>
+  </div>
+  <div class="flagbox" data-anim="2">
+    <div class="flag">
+      <div class="star s0"></div><div class="star s1"></div><div class="star s2"></div><div class="star s3"></div><div class="star s4"></div>
+    </div>
+  </div>
+  <div class="code" data-anim="4">
+<span class="cm">/* I drew this flag with pure CSS :) */</span><br>
+<span class="v">--flag-red</span>: <span class="s">#EE1C25</span>;  <span class="cm">// revolution & courage</span><br>
+<span class="v">--star-gold</span>: <span class="s">#FFDE00</span>; <span class="cm">// brightness & hope</span><br>
+<span class="v">stars</span>: <span class="s">1 big + 4 small</span>; <span class="cm">// unity of the people</span>
+  </div>
+  <div class="right">
+    <div class="legend" data-anim="2"><div class="dot">🔴</div><div><h4>Red Ground</h4><div class="h-zh">红</div><p>revolution <span class="ipa">/ˌrevəˈluːʃn/</span> · courage <span class="ipa">/ˈkɜːrɪdʒ/</span> · good luck</p></div></div>
+    <div class="legend" data-anim="3"><div class="dot">⭐</div><div><h4>One Big Star</h4><div class="h-zh">大星</div><p>leadership <span class="ipa">/ˈliːdərʃɪp/</span> · the heart of the nation</p></div></div>
+    <div class="legend" data-anim="4"><div class="dot">✨</div><div><h4>Four Small Stars</h4><div class="h-zh">四星</div><p>the people, united around the big star</p></div></div>
+    <div class="legend" data-anim="5"><div class="dot">🇨🇳</div><div><h4>Born in 1949</h4><p>national pride · flying on the moon too 🚀</p></div></div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ render flag.css <span class="gold">✓ 0 images used — 100% code</span></div>
+</section>
+
+<!-- ================ 5 · LANGUAGE ================ -->
+<section class="slide" id="s5" data-notes="In China, the national language /ˈlæŋɡwɪdʒ/ is Mandarin /ˈmændərɪn/ Chinese.">
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="tag">SLIDE <b>07</b> / 16</div>
+  <div class="slide-head">
+    <div class="kicker" data-anim>MODULE 03 · NATIONAL LANGUAGE</div>
+    <h2 class="title" data-anim="1"><span class="foil">Mandarin Chinese</span><span class="sub-zh">普通话</span></h2>
+    <div class="head-pills" data-anim="2"><span class="pill">1.4 billion speakers</span><span class="pill">3000+ years of writing</span><span class="pill">characters <span class="ipa">/ˈkærəktərz/</span> = pictures</span></div>
+  </div>
+  <div class="chars">
+    <div class="charcard" data-anim="2"><div class="en">mountain ⛰</div><div class="zh">山</div><div class="py">shān</div></div>
+    <div class="charcard" data-anim="3"><div class="en">water 💧</div><div class="zh">水</div><div class="py">shuǐ</div></div>
+    <div class="charcard" data-anim="4"><div class="en">tree 🌳</div><div class="zh">木</div><div class="py">mù</div></div>
+    <div class="charcard" data-anim="5"><div class="en">fire 🔥</div><div class="zh">火</div><div class="py">huǒ</div></div>
+  </div>
+  <div class="tones">
+    <div class="tone" data-anim="3">
+      <svg width="56" height="40" viewBox="0 0 56 40"><path d="M6 12 H50" stroke="#7fa99b" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <div><div class="py">mā</div><div class="mean">tone 1 · flat · mom</div></div><div class="mzh">妈</div>
+    </div>
+    <div class="tone" data-anim="4">
+      <svg width="56" height="40" viewBox="0 0 56 40"><path d="M8 32 L48 8" stroke="#7fa99b" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <div><div class="py">má</div><div class="mean">tone 2 · rising · hemp</div></div><div class="mzh">麻</div>
+    </div>
+    <div class="tone" data-anim="5">
+      <svg width="56" height="40" viewBox="0 0 56 40"><path d="M8 14 Q24 40 48 8" stroke="#7fa99b" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <div><div class="py">mǎ</div><div class="mean">tone 3 · dip · horse</div></div><div class="mzh">马</div>
+    </div>
+    <div class="tone" data-anim="6">
+      <svg width="56" height="40" viewBox="0 0 56 40"><path d="M8 8 L48 34" stroke="#7fa99b" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <div><div class="py">mà</div><div class="mean">tone 4 · falling · scold!</div></div><div class="mzh">骂</div>
+    </div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ echo "same sound, 4 tones, 4 meanings" <span class="gold">— be careful with mā má mǎ mà 😄</span></div>
+</section>
+
+<!-- ================ 6 · PEONY ================ -->
+<section class="slide" id="s6" data-notes="The national flower /ˈflaʊər/ is the peony /ˈpiːəni/. It's big and beautiful /ˈbjuːtɪfl/.">
+  <div class="photo"><img src="images/peony.jpg" alt="Peony"></div>
+  <div class="corner br"></div>
+  <div class="tag">SLIDE <b>08</b> / 16</div>
+  <div class="body">
+    <div class="kicker" data-anim>MODULE 04 · NATIONAL FLOWER</div>
+    <h2 class="title" data-anim="1"><span class="foil">Peony</span> <span class="ipa" style="font-size:15px">/ˈpiːəni/</span><span class="sub-zh">牡丹</span></h2>
+    <div data-anim="2" style="font-family:var(--mono);font-size:13px;color:var(--gold);letter-spacing:.2em;margin-top:4px">MǓDĀN</div>
+    <div class="kw" data-anim="3"><div><div class="h">King of Flowers</div><div class="h-zh">花王</div></div><div class="d">big · bold · beautiful</div></div>
+    <div class="kw" data-anim="4"><div><div class="h">Meaning</div><div class="h-zh">寓意</div></div><div class="d">wealth <span class="ipa">/welθ/</span> · honor <span class="ipa">/ˈɑːnər/</span> · prosperity <span class="ipa">/prɑːˈsperəti/</span></div></div>
+    <div class="kw" data-anim="5"><div><div class="h">Home City · Luoyang</div><div class="h-zh">洛阳</div></div><div class="d">Peony Festival — every April</div></div>
+    <div data-anim="6" style="margin-top:18px"><span class="pill">"National beauty, heavenly scent" · 国色天香</span></div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ bloom --flower peony --color "#c0392b" <span class="gold">✓ legendary</span></div>
+</section>
+
+<!-- ================ 7 · PANDA ================ -->
+<section class="slide" id="s7" data-notes="The national animal /ˈænɪml/ is the giant /ˈdʒaɪənt/ panda /ˈpændə/. It is black and white. It is very cute /kjuːt/.">
+  <div class="photo"><img src="images/panda.jpg" alt="Giant Panda"></div>
+  <div class="corner tl"></div>
+  <div class="tag">SLIDE <b>09</b> / 16</div>
+  <div class="body">
+    <div class="kicker" data-anim>MODULE 05 · NATIONAL ANIMAL</div>
+    <h2 class="title" data-anim="1"><span class="foil">Giant Panda</span><span class="sub-zh">大熊猫</span></h2>
+    <div data-anim="2" style="font-family:var(--mono);font-size:13px;color:var(--gold);letter-spacing:.2em;margin-top:4px">DÀXIÓNGMĀO</div>
+    <div class="kw" data-anim="3"><div class="h">Bamboo Lover 🎋</div><div class="d">eats up to 38 kg of bamboo <span class="ipa">/bæmˈbuː/</span> a day</div></div>
+    <div class="kw" data-anim="4"><div><div class="h">National Treasure</div><div class="h-zh">国宝</div></div><div class="d">treasure <span class="ipa">/ˈtreʒər/</span> · only ~1900 left in the wild · Sichuan</div></div>
+    <div class="kw" data-anim="5"><div class="h">Peace Ambassador 🕊</div><div class="d">ambassador <span class="ipa">/æmˈbæsədər/</span> · China's cutest diplomat</div></div>
+    <div class="proc" data-anim="6">$ top<br>PID 1989 &nbsp;<b style="color:#f0d98c">panda.exe</b> &nbsp;CPU 2% &nbsp;MEM 99% (bamboo) &nbsp;STATUS: <b style="color:#f0d98c">sleeping 😴</b></div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ kill panda.exe <span style="color:#e06c75">ERROR: too cute to kill</span></div>
+</section>
+
+<!-- ================ 8 · FOOD ================ -->
+<section class="slide" id="s8" data-notes="Hotpot /ˈhɑːtpɑːt/ is a popular /ˈpɑːpjələr/ food in my culture /ˈkʌltʃər/. It's spicy /ˈspaɪsi/ and delicious /dɪˈlɪʃəs/.">
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="tag">SLIDE <b>10</b> / 16</div>
+  <div class="slide-head">
+    <div class="kicker" data-anim>MODULE 06 · DELICIOUS FOOD</div>
+    <h2 class="title" data-anim="1"><span class="foil">A Bite of China</span><span class="sub-zh">舌尖上的中国</span></h2>
+    <div class="head-pills" data-anim="2"><span class="pill">8 great cuisines</span><span class="pill">food = family · sharing · love</span></div>
+  </div>
+  <div class="grid">
+    <div class="dish" data-anim="2"><img src="images/hotpot-1.jpg" alt="Chengdu Hotpot"><div class="label"><div class="en">HOTPOT</div><div class="zh">火锅</div><div class="py">Chengdu · spicy <span class="ipa">/ˈspaɪsi/</span> & social</div></div></div>
+    <div class="dish" data-anim="3"><img src="images/dongpo-1.jpg" alt="Dongpo Pork"><div class="label"><div class="en">DONGPO PORK</div><div class="zh">东坡肉</div><div class="py">Hangzhou · braised <span class="ipa">/breɪzd/</span> & soft</div></div></div>
+    <div class="dish" data-anim="4"><img src="images/duck.jpg" alt="Peking Duck"><div class="label"><div class="en">PEKING DUCK</div><div class="zh">烤鸭</div><div class="py">Beijing · crispy <span class="ipa">/ˈkrɪspi/</span> skin</div></div></div>
+    <div class="dish" data-anim="5"><img src="images/crab-1.jpg" alt="Hairy Crab"><div class="label"><div class="en">HAIRY CRAB</div><div class="zh">大闸蟹</div><div class="py">Yangcheng Lake · autumn's best</div></div></div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ sudo apt-get install happiness <span class="gold">→ installing hotpot… 100%</span></div>
+</section>
+
+<!-- ================ 11 · FOOD II ================ -->
+<section class="slide" id="s8b" data-notes="China also has more food — dumplings /ˈdʌmplɪŋz/, noodles /ˈnuːdlz/, and more. They are warm and tasty /ˈteɪsti/.">
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="tag">SLIDE <b>11</b> / 16</div>
+  <div class="slide-head">
+    <div class="kicker" data-anim>MODULE 06 · DELICIOUS FOOD — PART 2</div>
+    <h2 class="title" data-anim="1"><span class="foil">Still Hungry?</span><span class="sub-zh">还没吃饱</span></h2>
+    <div class="head-pills" data-anim="2"><span class="pill">dumplings <span class="ipa">/ˈdʌmplɪŋz/</span></span><span class="pill">flatbread <span class="ipa">/ˈflætbred/</span></span><span class="pill">noodles <span class="ipa">/ˈnuːdlz/</span></span></div>
+  </div>
+  <div class="grid">
+    <div class="dish" data-anim="2"><img src="images/dumplings-1.jpg" alt="Dumplings"><div class="label"><div class="en">DUMPLINGS</div><div class="zh">水饺</div><div class="py">Northeast · reunion food</div></div></div>
+    <div class="dish" data-anim="3"><img src="images/nang-1.jpg" alt="Xinjiang Naan"><div class="label"><div class="en">NAAN</div><div class="zh">馕</div><div class="py">Xinjiang · clay oven flatbread</div></div></div>
+    <div class="dish" data-anim="4"><img src="images/beefnoodle-1.jpg" alt="Lanzhou Beef Noodles"><div class="label"><div class="en">BEEF NOODLES</div><div class="zh">牛肉面</div><div class="py">Lanzhou · hand-pulled</div></div></div>
+    <div class="dish" data-anim="5"><img src="images/roujiamo-1.jpg" alt="Roujiamo"><div class="label"><div class="en">CHINESE BURGER</div><div class="zh">肉夹馍</div><div class="py">Shaanxi · crispy bread</div></div></div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ while(hungry){ eat(); } <span class="gold">// infinite loop — no bug, it's a feature</span></div>
+</section>
+
+<!-- ================ 12 · FESTIVALS ================ -->
+<section class="slide" id="s10" data-notes="In China, we celebrate /ˈselɪbreɪt/ special days like Spring Festival /ˈfestɪvl/, Dragon Boat Festival, and Mid-Autumn Festival. We are very happy /ˈhæpi/.">
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="tag">SLIDE <b>12</b> / 16</div>
+  <div class="slide-head">
+    <div class="kicker" data-anim>MODULE 08 · SPECIAL DAYS</div>
+    <h2 class="title" data-anim="1"><span class="foil">Festivals = Family</span><span class="sub-zh">团圆</span></h2>
+  </div>
+  <div class="cols">
+    <div class="col" data-anim="2">
+      <img src="images/lanterns.jpg" alt="Spring Festival lanterns">
+      <div class="ov"></div>
+      <div class="txt">
+        <div class="en">SPRING FESTIVAL</div>
+        <div class="zh">春节</div>
+        <div class="en-date">JAN / FEB · Lunar New Year <span class="ipa">/ˈluːnər/</span></div>
+        <div><span class="pill">red envelopes <span class="ipa">/ˈenvəloʊps/</span></span><span class="pill">fireworks</span></div>
+      </div>
+    </div>
+    <div class="col" data-anim="3">
+      <img src="images/duanwu-1.jpg" alt="Dragon boat racing">
+      <div class="ov"></div>
+      <div class="txt">
+        <div class="en">DRAGON BOAT FESTIVAL</div>
+        <div class="zh">端午节</div>
+        <div class="en-date">MAY / JUN · 5th day, 5th month</div>
+        <div><span class="pill">dragon boat races</span><span class="pill">zongzi 粽子</span></div>
+      </div>
+    </div>
+    <div class="col" data-anim="4">
+      <img src="images/qixi-1.jpg" alt="Qixi festival, magpie bridge">
+      <div class="ov"></div>
+      <div class="txt">
+        <div class="en">QIXI FESTIVAL</div>
+        <div class="zh">七夕节</div>
+        <div class="en-date">AUG · Chinese Valentine's <span class="ipa">/ˈvæləntaɪnz/</span></div>
+        <div><span class="pill">magpie <span class="ipa">/ˈmæɡpaɪ/</span> bridge</span><span class="pill">love story</span></div>
+      </div>
+    </div>
+    <div class="col" data-anim="5">
+      <img src="images/midautumn-1.jpg" alt="Mooncakes under full moon">
+      <div class="ov"></div>
+      <div class="txt">
+        <div class="en">MID-AUTUMN FESTIVAL</div>
+        <div class="zh">中秋节</div>
+        <div class="en-date">SEPT / OCT · full moon night</div>
+        <div><span class="pill">mooncakes 月饼</span><span class="pill">family reunion <span class="ipa">/riːˈjuːniən/</span></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ crontab -l <span class="gold">→ 0 0 1 1 * family.reunion --mode happy</span></div>
+</section>
+
+
+<!-- ================ 13 · CLOTHES ================ -->
+<section class="slide" id="s9" data-notes="On special days, we wear traditional /trəˈdɪʃənl/ clothes /kloʊðz/, for example, Hanfu /ˈhɑːnfuː/.">
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="tag">SLIDE <b>13</b> / 16</div>
+  <div class="slide-head">
+    <div class="kicker" data-anim>MODULE 07 · TRADITIONAL CLOTHES — PART 1</div>
+    <h2 class="title" data-anim="1"><span class="foil">Hanfu</span> <span class="ipa" style="font-size:14px">/ˈhɑːnfuː/</span><span class="sub-zh">汉服</span></h2>
+    <div class="head-pills" data-anim="2"><span class="pill">flowing robes <span class="ipa">/roʊbz/</span></span><span class="pill">2000+ years old</span><span class="pill">back in fashion now</span></div>
+  </div>
+  <div class="galH">
+    <div class="gcard" data-anim="2"><img src="images/hanfu-1.jpg" alt="Hanfu with veiled hat in tea fields" style="object-position:50% 18%">
+      <div class="label"><div class="en">VEILED HAT</div><div class="zh">帷帽</div><div class="sub">tea fields · round fan</div></div>
+    </div>
+    <div class="gcard" data-anim="3"><img src="images/hanfu-2.jpg" alt="Tang dynasty style hanfu">
+      <div class="label"><div class="en">TANG STYLE</div><div class="zh">唐风</div><div class="sub">high bun · golden silk</div></div>
+    </div>
+    <div class="gcard" data-anim="4"><img src="images/hanfu-3.jpg" alt="Hanfu with silk shawl in pavilion">
+      <div class="label"><div class="en">SILK SHAWL</div><div class="zh">披帛</div><div class="sub">bamboo pavilion</div></div>
+    </div>
+    <div class="gcard" data-anim="5"><img src="images/hanfu-4.jpg" alt="Blue and gold hanfu with mountains">
+      <div class="label"><div class="en">BLUE &amp; GOLD EMBROIDERY</div><div class="zh">华服远山</div><div class="sub">mountains far away</div></div>
+    </div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ git checkout hanfu <span class="gold">— 2000 years of elegance, still trending ✓</span></div>
+</section>
+
+
+<!-- ================ 14 · CLOTHES II (QIPAO) ================ -->
+<section class="slide" id="s9q" data-notes="And Qipao /ˌtʃiːˈpaʊ/. They are beautiful /ˈbjuːtɪfl/.">
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="tag">SLIDE <b>14</b> / 16</div>
+  <div class="slide-head">
+    <div class="kicker" data-anim>MODULE 07 · TRADITIONAL CLOTHES — PART 2</div>
+    <h2 class="title" data-anim="1"><span class="foil">Qipao</span> <span class="ipa" style="font-size:14px">/ˌtʃiːˈpaʊ/</span><span class="sub-zh">旗袍</span></h2>
+    <div class="head-pills" data-anim="2"><span class="pill">elegant <span class="ipa">/ˈelɪɡənt/</span> dress</span><span class="pill">1920s Shanghai</span><span class="pill">icon of elegance</span></div>
+  </div>
+  <div class="galQ">
+    <div class="gcard" data-anim="2"><img src="images/qipao-1.jpg" alt="Pale green qipao with lotus patterns">
+      <div class="label"><div class="en">LOTUS PATTERN</div><div class="zh">莲影</div><div class="sub">fresh &amp; graceful</div></div>
+    </div>
+    <div class="gcard" data-anim="3"><img src="images/qipao-2.jpg" alt="Classic floral silk qipao">
+      <div class="label"><div class="en">FLORAL SILK</div><div class="zh">织锦</div><div class="sub">classic 1920s look</div></div>
+    </div>
+    <div class="gcard" data-anim="4"><img src="images/qipao-3.jpg" alt="Red qipao playing guzheng">
+      <div class="label"><div class="en">CHINESE RED · GUZHENG</div><div class="zh">正红古筝</div><div class="sub">music in the garden</div></div>
+    </div>
+    <div class="gcard" data-anim="5"><img src="images/qipao-4.jpg" alt="Modern new-Chinese style">
+      <div class="label"><div class="en">MODERN MIX</div><div class="zh">新中式</div><div class="sub">old meets new</div></div>
+    </div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ git merge qipao <span class="gold">— elegance level: 100% ✓</span></div>
+</section>
+
+
+<!-- ================ 15 · LIVING HERITAGE ================ -->
+<section class="slide" id="s9b" data-notes="China also has Sichuan Opera /ˈɑːprə/ and kung fu /ˌkʌŋˈfuː/. They are very famous /ˈfeɪməs/.">
+  <div class="corner tl"></div><div class="corner br"></div>
+  <div class="tag">SLIDE <b>15</b> / 16</div>
+  <div class="slide-head">
+    <div class="kicker" data-anim>BONUS MODULE · LIVING HERITAGE</div>
+    <h2 class="title" data-anim="1"><span class="foil">Living Heritage</span> <span class="ipa" style="font-size:14px">/ˈherɪtɪdʒ/</span><span class="sub-zh">国粹</span></h2>
+  </div>
+  <div class="galN">
+    <div class="gcard tall" data-anim="2"><img src="images/bianlian-1.jpg" alt="Bian Lian face changing">
+      <div class="label"><div class="en">BIAN LIAN · SICHUAN OPERA</div><div class="zh">川剧变脸</div><div class="sub">mask changes in &lt; 0.3s — a 300-year-old secret</div></div>
+    </div>
+    <div class="gcard" data-anim="3"><img src="images/shaolin-1.jpg" alt="Shaolin monks performing kung fu" style="object-position:50% 42%">
+      <div class="label"><div class="en">SHAOLIN KUNG FU</div><div class="zh">少林功夫</div><div class="sub">the flying monk · Shaolin Temple</div></div>
+    </div>
+    <div class="gcard" data-anim="4"><img src="images/shaolin-2.jpg" alt="Young Shaolin monks training" style="object-position:50% 55%">
+      <div class="label"><div class="en">MORNING TRAINING</div><div class="zh">武僧晨练</div><div class="sub">young monks practice every day</div></div>
+    </div>
+    <div class="gcard tallr" data-anim="5"><img src="images/tea-1.jpg" alt="Gongfu tea ceremony">
+      <div class="label"><div class="en">GONGFU TEA CEREMONY</div><div class="zh">功夫茶</div><div class="sub">small pot, small cups, big respect</div></div>
+    </div>
+  </div>
+  <div class="term"><span class="dim">~/my-culture</span> $ man bianlian <span class="gold">— ERROR 403: secret skill, access denied 🎭</span></div>
+</section>
+
+
+<!-- ================ 16 · THANKS ================ -->
+<section class="slide" id="s11" data-notes="That's all about my culture /ˈkʌltʃər/. Thank you for your attention /əˈtenʃn/. Do you have any questions /ˈkwestʃənz/?">
+  <canvas id="fw"></canvas>
+  <div class="center">
+    <div class="en foil" data-anim>THANK YOU</div>
+    <div class="en-sub" data-anim="1">ANY QUESTIONS?</div>
+    <div class="zh" data-anim="2">谢谢</div>
+    <div class="qa" data-anim="3">presented by <b>ELIO</b> · Yang Lu · made with <b>&lt;/&gt;</b> and ❤️ for Chinese culture</div>
+    <div class="seal" data-anim="4">杨<br>路</div>
+  </div>
+  <div class="tag">SLIDE <b>16</b> / 16</div>
+  <div class="term"><span class="dim">~/my-culture</span> $ exit 0 <span class="gold">— see you in China! 再见!</span></div>
+</section>
+
+</div><!-- /stage -->
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var cur=0,N=slides.length;
+  var stage=document.getElementById('stage');
+  var W=1280,H=720;
+
+  function fit(){
+    var s=Math.min(innerWidth/W,innerHeight/H);
+    stage.style.transform='translate(-50%,-50%) scale('+s+')';
+  }
+  addEventListener('resize',fit);fit();
+
+  var notes=document.getElementById('notes'),
+      notesText=document.getElementById('notesText'),
+      notesBtn=document.getElementById('notesBtn');
+  function updNotes(){notesText.textContent=slides[cur].getAttribute('data-notes')||'(no notes for this slide)'}
+  function toggleNotes(){
+    notes.classList.toggle('show');
+    notesBtn.textContent=notes.classList.contains('show')?'N · 关闭提词':'N · 打开提词';
+  }
+  notesBtn.addEventListener('click',function(e){e.stopPropagation();toggleNotes()});
+  notes.addEventListener('click',function(e){e.stopPropagation()});
+
+  function go(n){
+    n=Math.max(0,Math.min(N-1,n));
+    if(n===cur && slides[n].classList.contains('active'))return;
+    slides[cur].classList.remove('active');
+    cur=n;
+    slides[cur].classList.add('active');
+    document.getElementById('progress').style.width=((cur+1)/N*100)+'%';
+    document.getElementById('hudpage').textContent=(cur+1)+' / '+N;
+    updNotes();
+    if(cur===0)typewriter();
+    if(cur===N-1)startFireworks();else stopFireworks();
+  }
+
+  /* ---- lightbox: click any photo to zoom ---- */
+  var lb=document.getElementById('lightbox'),lbImg=lb.querySelector('img');
+  function closeLb(){lb.classList.remove('show');lbImg.src=''}
+  document.querySelectorAll('.slide img').forEach(function(im){
+    if(im.closest('.bg'))return; // cover background is not zoomable
+    var card=im.closest('.gcard,.dish,.frame,.photo,.col')||im;
+    card.addEventListener('click',function(e){
+      e.stopPropagation();
+      lbImg.src=im.src;lb.classList.add('show');
+    });
+  });
+  lb.addEventListener('click',function(e){e.stopPropagation();closeLb()});
+
+  addEventListener('keydown',function(e){
+    if(lb.classList.contains('show')){
+      if(e.key==='Escape'||e.key===' '||e.key==='Enter')closeLb();
+      return; // freeze slide navigation while zoomed
+    }
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown')go(cur+1);
+    if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+    if(e.key==='Home')go(0);
+    if(e.key==='End')go(N-1);
+    if(e.key==='n'||e.key==='N')toggleNotes();
+    if(e.key==='f'||e.key==='F')document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();
+  });
+  addEventListener('click',function(e){
+    if(e.clientX>innerWidth*0.25)go(cur+1);else go(cur-1);
+  });
+  var tx=null;
+  addEventListener('touchstart',function(e){tx=e.touches[0].clientX});
+  addEventListener('touchend',function(e){
+    if(tx===null)return;
+    var dx=e.changedTouches[0].clientX-tx;
+    if(dx<-40)go(cur+1);if(dx>40)go(cur-1);tx=null;
+  });
+
+  /* ---- cover typewriter ---- */
+  var typed=false;
+  function typewriter(){
+    if(typed)return;typed=true;
+    var l1=document.getElementById('type1'),
+        out=document.getElementById('typeout'),
+        l2w=document.getElementById('type2line'),
+        l2=document.getElementById('type2');
+    var c1='whoami',o1='→ Elio · 杨路 (YangLu) · software engineer & culture fan',c2='./my_culture --start';
+    var i=0;
+    (function t1(){ if(i<c1.length){l1.textContent+=c1[i++];setTimeout(t1,90)}
+      else{setTimeout(function(){out.textContent=o1;var j=0;l2w.style.visibility='visible';
+        (function t2(){if(j<c2.length){l2.textContent+=c2[j++];setTimeout(t2,70)}})()},420)} })();
+  }
+
+  /* ---- fireworks on last slide ---- */
+  var cv=document.getElementById('fw'),cx=cv.getContext('2d'),fwTimer=null,parts=[],raf=null;
+  cv.width=W;cv.height=H;
+  var COLORS=['#d4af37','#c0392b','#f0d98c','#7fa99b','#e8956d','#fff3c4'];
+  function burst(){
+    var x=120+Math.random()*(W-240),y=90+Math.random()*(H*0.5),c=COLORS[Math.floor(Math.random()*COLORS.length)];
+    for(var i=0;i<70;i++){
+      var a=Math.PI*2*i/70,sp=1.5+Math.random()*3.4;
+      parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,c:c,r:1+Math.random()*1.8});
+    }
+  }
+  function loop(){
+    cx.clearRect(0,0,W,H);
+    parts=parts.filter(function(p){return p.life>0});
+    parts.forEach(function(p){
+      p.x+=p.vx;p.y+=p.vy;p.vy+=0.028;p.life-=0.012;
+      cx.globalAlpha=Math.max(p.life,0);cx.fillStyle=p.c;
+      cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();
+    });
+    cx.globalAlpha=1;
+    raf=requestAnimationFrame(loop);
+  }
+  function startFireworks(){
+    if(fwTimer)return;
+    burst();burst();
+    fwTimer=setInterval(burst,900);loop();
+  }
+  function stopFireworks(){
+    if(fwTimer){clearInterval(fwTimer);fwTimer=null}
+    if(raf){cancelAnimationFrame(raf);raf=null}
+    parts=[];cx.clearRect(0,0,W,H);
+  }
+
+  /* init */
+  slides.forEach(function(s,i){if(i)s.classList.remove('active')});
+  /* shot mode: ?shot=1#N — clean UI + no animations, for high-res export */
+  if(location.search.indexOf('shot')>-1){
+    ['progress','hud','notesBtn','notes'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none'});
+    var st=document.createElement('style');
+    st.textContent='[data-anim]{transition:none!important;opacity:1!important;transform:none!important}';
+    document.head.appendChild(st);
+    typed=true;
+    document.getElementById('type1').textContent='whoami';
+    document.getElementById('typeout').textContent='→ Elio · 杨路 (YangLu) · software engineer & culture fan';
+    document.getElementById('type2line').style.visibility='visible';
+    document.getElementById('type2').textContent='./my_culture --start';
+  }
+  var h=parseInt(location.hash.slice(1),10);
+  go(isNaN(h)?0:h-1);
+})();
+</script>
+</body>
+</html>
